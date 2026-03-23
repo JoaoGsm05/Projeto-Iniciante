@@ -2,18 +2,17 @@ import re
 import sys
 from pathlib import Path
 from collections import Counter
-from datetime import datetime
 
 PADROES = {
-    'erro':    re.compile(r'\b(ERROR|ERRO|error|erro)\b'),
-    'aviso':   re.compile(r'\b(WARNING|WARN|AVISO|warning|warn)\b'),
-    'info':    re.compile(r'\b(INFO|info)\b'),
-    'critico': re.compile(r'\b(CRITICAL|FATAL|CRITICO|critical|fatal)\b'),
-    'ip':      re.compile(r'\b(?:\d{1,3}\.){3}\d{1,3}\b'),
-    'data':    re.compile(r'\d{4}-\d{2}-\d{2}'),
-    'hora':    re.compile(r'\b\d{2}:\d{2}:\d{2}\b'),
+    'critico':     re.compile(r'\b(CRITICAL|FATAL|CRITICO)\b', re.IGNORECASE),
+    'erro':        re.compile(r'\b(ERROR|ERRO)\b', re.IGNORECASE),
+    'aviso':       re.compile(r'\b(WARNING|WARN|AVISO)\b', re.IGNORECASE),
+    'info':        re.compile(r'\bINFO\b', re.IGNORECASE),
+    'ip':          re.compile(r'\b(?:\d{1,3}\.){3}\d{1,3}\b'),
+    'data':        re.compile(r'\d{4}-\d{2}-\d{2}'),
     'status_http': re.compile(r'\b[1-5]\d{2}\b'),
 }
+
 
 def analisar_arquivo(caminho):
     arquivo = Path(caminho)
@@ -30,12 +29,11 @@ def analisar_arquivo(caminho):
     ips_encontrados = Counter()
     status_http = Counter()
     datas = set()
-
     erros_detalhe = []
     criticos_detalhe = []
 
     for i, linha in enumerate(linhas, start=1):
-        for nivel in ['critico', 'erro', 'aviso', 'info']:
+        for nivel in contagens:
             if PADROES[nivel].search(linha):
                 contagens[nivel] += 1
                 if nivel == 'erro' and len(erros_detalhe) < 5:
@@ -72,12 +70,11 @@ def analisar_arquivo(caminho):
         for ip, qtd in ips_encontrados.most_common(5):
             print(f"    {ip} — {qtd}x")
 
-    if status_http:
-        erros_4xx_5xx = {k: v for k, v in status_http.items() if k.startswith(('4', '5'))}
-        if erros_4xx_5xx:
-            print(f"\n  Códigos HTTP de erro (4xx/5xx):")
-            for status, qtd in sorted(erros_4xx_5xx.items(), key=lambda x: -x[1]):
-                print(f"    {status} — {qtd}x")
+    erros_4xx_5xx = {k: v for k, v in status_http.items() if k.startswith(('4', '5'))}
+    if erros_4xx_5xx:
+        print(f"\n  Códigos HTTP de erro (4xx/5xx):")
+        for status, qtd in sorted(erros_4xx_5xx.items(), key=lambda x: -x[1]):
+            print(f"    {status} — {qtd}x")
 
     if criticos_detalhe:
         print(f"\n  Primeiros eventos CRÍTICOS:")
@@ -90,6 +87,7 @@ def analisar_arquivo(caminho):
             print(f"    Linha {num}: {texto[:100]}")
 
     print(f"\n{'=' * 50}\n")
+
 
 def gerar_log_exemplo(caminho='exemplo.log'):
     linhas = [
@@ -110,6 +108,7 @@ def gerar_log_exemplo(caminho='exemplo.log'):
         f.write('\n'.join(linhas))
     print(f"Arquivo de exemplo criado: {caminho}")
 
+
 def main():
     print("=== Analisador de Log ===\n")
     print("1. Analisar arquivo de log")
@@ -124,6 +123,7 @@ def main():
         analisar_arquivo('exemplo.log')
     else:
         print("Opção inválida.")
+
 
 if __name__ == "__main__":
     main()

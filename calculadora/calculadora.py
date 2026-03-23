@@ -1,56 +1,53 @@
-def somar(a, b):
-    return a + b
+import re
+import operator
 
-def subtrair(a, b):
-    return a - b
+OPERACOES = {
+    '+': operator.add,
+    '-': operator.sub,
+    '*': operator.mul,
+    '/': operator.truediv,
+}
 
-def multiplicar(a, b):
-    return a * b
+_EXPR = re.compile(r'^\s*(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)\s*$')
 
-def dividir(a, b):
-    if b == 0:
-        raise ValueError("Divisão por zero não é permitida.")
-    return a / b
 
 def calcular(expressao):
-    operacoes = {
-        '+': somar,
-        '-': subtrair,
-        '*': multiplicar,
-        '/': dividir,
-    }
+    match = _EXPR.match(expressao)
+    if not match:
+        raise ValueError("Formato inválido. Use: número operador número  (ex: 10 + 5)")
 
-    for op in ('+', '-', '*', '/'):
-        if op in expressao:
-            partes = expressao.split(op, 1)
-            a = float(partes[0].strip())
-            b = float(partes[1].strip())
-            return operacoes[op](a, b)
+    a, op, b = float(match.group(1)), match.group(2), float(match.group(3))
 
-    raise ValueError("Operação inválida. Use +, -, * ou /.")
+    if op == '/' and b == 0:
+        raise ValueError("Divisão por zero não é permitida.")
+
+    return OPERACOES[op](a, b)
+
+
+def _formatar(valor):
+    if valor == int(valor):
+        return int(valor)
+    return f"{valor:.10g}"
+
 
 def main():
     print("=== Calculadora ===")
-    print("Formato: número operador número (ex: 10 + 5)")
+    print("Formato: número operador número  (ex: 10 + 5)")
     print("Digite 'sair' para encerrar.\n")
 
     while True:
         entrada = input(">> ").strip()
 
         if entrada.lower() == 'sair':
-            print("Encerrando calculadora.")
+            print("Encerrando.")
             break
 
         try:
             resultado = calcular(entrada)
-            if resultado == int(resultado):
-                print(f"Resultado: {int(resultado)}\n")
-            else:
-                print(f"Resultado: {resultado:.4f}\n")
+            print(f"Resultado: {_formatar(resultado)}\n")
         except ValueError as e:
             print(f"Erro: {e}\n")
-        except Exception:
-            print("Entrada inválida. Tente novamente.\n")
+
 
 if __name__ == "__main__":
     main()

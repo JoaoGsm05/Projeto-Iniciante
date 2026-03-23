@@ -1,17 +1,17 @@
-import os
 import shutil
 from pathlib import Path
 
 CATEGORIAS = {
-    'Imagens':    ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.svg', '.webp', '.ico'],
-    'Videos':     ['.mp4', '.avi', '.mov', '.mkv', '.wmv', '.flv', '.webm'],
-    'Audios':     ['.mp3', '.wav', '.ogg', '.flac', '.aac', '.wma'],
-    'Documentos': ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt', '.odt'],
-    'Codigos':    ['.py', '.js', '.ts', '.html', '.css', '.java', '.c', '.cpp', '.go', '.rs'],
-    'Comprimidos':['.zip', '.rar', '.tar', '.gz', '.7z', '.bz2'],
-    'Executaveis':['.exe', '.msi', '.deb', '.dmg', '.apk'],
-    'Dados':      ['.json', '.xml', '.csv', '.sql', '.db', '.yaml', '.yml'],
+    'Imagens':     ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.svg', '.webp', '.ico'],
+    'Videos':      ['.mp4', '.avi', '.mov', '.mkv', '.wmv', '.flv', '.webm'],
+    'Audios':      ['.mp3', '.wav', '.ogg', '.flac', '.aac', '.wma'],
+    'Documentos':  ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt', '.odt'],
+    'Codigos':     ['.py', '.js', '.ts', '.html', '.css', '.java', '.c', '.cpp', '.go', '.rs'],
+    'Comprimidos': ['.zip', '.rar', '.tar', '.gz', '.7z', '.bz2'],
+    'Executaveis': ['.exe', '.msi', '.deb', '.dmg', '.apk'],
+    'Dados':       ['.json', '.xml', '.csv', '.sql', '.db', '.yaml', '.yml'],
 }
+
 
 def obter_categoria(extensao):
     ext = extensao.lower()
@@ -19,6 +19,7 @@ def obter_categoria(extensao):
         if ext in extensoes:
             return categoria
     return 'Outros'
+
 
 def organizar(pasta_alvo):
     pasta = Path(pasta_alvo)
@@ -41,14 +42,10 @@ def organizar(pasta_alvo):
         destino.mkdir(exist_ok=True)
 
         novo_caminho = destino / arquivo.name
-
-        if novo_caminho.exists():
-            base = arquivo.stem
-            ext = arquivo.suffix
-            contador = 1
-            while novo_caminho.exists():
-                novo_caminho = destino / f"{base}_{contador}{ext}"
-                contador += 1
+        contador = 1
+        while novo_caminho.exists():
+            novo_caminho = destino / f"{arquivo.stem}_{contador}{arquivo.suffix}"
+            contador += 1
 
         shutil.move(str(arquivo), str(novo_caminho))
         movidos.setdefault(categoria, []).append(arquivo.name)
@@ -58,11 +55,18 @@ def organizar(pasta_alvo):
         print(f"  [{categoria}] — {len(lista)} arquivo(s)")
         for nome in lista:
             print(f"    • {nome}")
+    print()
+
 
 def main():
     print("=== Organizador de Arquivos ===\n")
     pasta = input("Informe o caminho da pasta a organizar: ").strip()
-    organizar(pasta)
+    confirmar = input(f"\nOrganizar arquivos em '{pasta}'? (s/n): ").strip().lower()
+    if confirmar == 's':
+        organizar(pasta)
+    else:
+        print("Operação cancelada.")
+
 
 if __name__ == "__main__":
     main()
